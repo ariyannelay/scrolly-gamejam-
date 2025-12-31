@@ -254,7 +254,7 @@ export default function Index() {
     return l * laneW + laneW / 2;
   };
 
-  const roadOffsetPct = roadOffsetRef.current * 100;
+  const roadOffsetPx = roadOffsetRef.current * roadHeight;
 
   const bg =
     flash === "GOOD"
@@ -266,12 +266,16 @@ export default function Index() {
   return (
     <div
       style={{
-        minHeight: "100vh",
+        minHeight: "100dvh",
+        width: "100%",
         background: bg,
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: 16,
+        paddingTop: "calc(16px + env(safe-area-inset-top))",
+        paddingRight: "calc(16px + env(safe-area-inset-right))",
+        paddingBottom: "calc(16px + env(safe-area-inset-bottom))",
+        paddingLeft: "calc(16px + env(safe-area-inset-left))",
         color: theme.text,
         fontFamily:
           'ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Liberation Sans", sans-serif',
@@ -354,7 +358,7 @@ export default function Index() {
                     backgroundImage: `url(${roadImg})`,
                     backgroundSize: "cover",
                     backgroundPosition: "center",
-                    transform: `translate3d(0, ${roadOffsetPct}%, 0)`,
+                    transform: `translate3d(0, ${roadOffsetPx}px, 0)`,
                     willChange: status === "PLAYING" ? "transform" : "auto",
                     backfaceVisibility: "hidden",
                     filter: "contrast(1.05) saturate(1.05)",
@@ -368,10 +372,21 @@ export default function Index() {
                     backgroundImage: `url(${roadImg})`,
                     backgroundSize: "cover",
                     backgroundPosition: "center",
-                    transform: `translate3d(0, ${roadOffsetPct - 100}%, 0)`,
+                    transform: `translate3d(0, ${roadOffsetPx - roadHeight}px, 0)`,
                     willChange: status === "PLAYING" ? "transform" : "auto",
                     backfaceVisibility: "hidden",
                     filter: "contrast(1.05) saturate(1.05)",
+                  }}
+                />
+
+                {/* Subtle side shading for depth */}
+                <div
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    background:
+                      "linear-gradient(to right, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.00) 14%, rgba(0,0,0,0.00) 86%, rgba(0,0,0,0.28) 100%)",
+                    pointerEvents: "none",
                   }}
                 />
 
@@ -446,12 +461,14 @@ export default function Index() {
                 <div
                   style={{
                     position: "absolute",
-                    left: `calc(${(laneX(lane) / roadWidth) * 100}% - 24px)`,
+                    left: "50%",
                     top: `calc(${0.86 * 100}% - 26px)`,
                     width: 48,
                     height: 52,
                     pointerEvents: "none",
-                    transition: "left 90ms ease",
+                    transform: `translate3d(${laneX(lane) - roadWidth / 2}px, 0, 0) translateX(-50%)`,
+                    willChange: "transform",
+                    transition: "transform 90ms cubic-bezier(0.2, 0.8, 0.2, 1)",
                     filter: "drop-shadow(0 10px 18px rgba(0,0,0,0.55))",
                   }}
                 >
